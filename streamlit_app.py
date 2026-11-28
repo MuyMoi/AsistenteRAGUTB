@@ -15,6 +15,8 @@ st.set_page_config(
     page_icon="🎓",
 )
 
+K = 10
+
 st.title("Asistente RAG UTB")
 st.write("Haz una pregunta sobre la información disponible.")
 
@@ -32,7 +34,7 @@ if enviar:
         st.warning("Escribe una pregunta antes de continuar.")
     else:
         with st.spinner("Consultando el asistente..."):
-            respuesta = agente.main(pregunta)
+            respuesta = agente.main(pregunta, K)
 
         st.subheader("Respuesta")
 
