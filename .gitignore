@@ -1,6 +1,7 @@
 data/pdf
 data/texto
 data/chunks
+data/embeddings-gemini
 .venv
 .venv/*
 .vscode/*

@@ -4,8 +4,9 @@ import re
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 
-MAXIMO = 500  # límite 500 palabras
+from pprint import pprint
 
+MAXIMO = 250  # límite de palabras por chunk
 
 from config import (
     CARPETA_CHUNKS,
@@ -32,7 +33,11 @@ def extraer(texto, titulos):
     if longitud != len(set(titulos)): # si los titulos estan repetidos
         titulos = [str(i) for i in range(longitud)] # asignar un numero unico para que no se sobreescriba
     
-    return dict(zip(titulos, contenidos))
+    dicc = dict(zip(titulos, contenidos))
+    if '' in dicc:
+        del dicc[''] # Borrar clave vacía
+
+    return dicc
 
 
 def insertar_chunks_en_db(reglamento, name, titulos_cap, df, regex_articulos=None):
@@ -90,13 +95,16 @@ def insertar_chunks_en_db(reglamento, name, titulos_cap, df, regex_articulos=Non
         chunks = []
         chunk_actual = ""
         i=0
+        num_articulos_chunk_actual = 0
         while i < len(articulos):
             texto = chunk_actual + "\n\n" + articulos[i].strip()
-            if num_palabras(texto) > MAXIMO or num_palabras(articulos[i]) > MAXIMO:
+            if num_palabras(texto) > MAXIMO or num_articulos_chunk_actual >= 2:
                 chunks.append(chunk_actual.strip())
                 chunk_actual = articulos[i]
+                num_articulos_chunk_actual = 1
             else:
                 chunk_actual = texto
+                num_articulos_chunk_actual += 1
             
             i += 1
 

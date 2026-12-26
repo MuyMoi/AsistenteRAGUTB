@@ -1,5 +1,5 @@
-from google import genai
-from google.genai.errors import ClientError
+#from google import genai
+#from google.genai.errors import ClientError
 import ast
 import os
 import pandas as pd
@@ -115,7 +115,9 @@ def crear_embedding_con_reintentos(client, texto):
     """
     intento = 0
 
-    while True:
+    return crear_embedding(client,texto)
+    
+    '''while True:
         try:
             return crear_embedding(client, texto)
         except ClientError as error:
@@ -128,7 +130,7 @@ def crear_embedding_con_reintentos(client, texto):
                 f"Límite alcanzado (Error 429). Esperando {espera:.1f} segundos "
                 f"antes del reintento {intento}."
             )
-            time.sleep(espera + 1.0)
+            time.sleep(espera + 1.0)'''
 
 
 def main(df_chunks):
@@ -152,11 +154,11 @@ def main(df_chunks):
         tokens_estimados = max(1, len(str(fila["chunk"])) // CARACTERES_POR_TOKEN)
         tokens_en_minuto = sum(tokens for _, tokens in eventos_tokens)
 
-        if tokens_en_minuto + tokens_estimados > LIMITE_TOKENS_POR_MINUTO:
-            espera = 60 - (ahora - eventos_tokens[0][0])
-            print(f"Límite aproximado de 30000 tokens por minuto. Esperando {espera:.1f} segundos.")
-            time.sleep(max(1.0, espera + 1.0))
-            eventos_tokens = []
+        #if tokens_en_minuto + tokens_estimados > LIMITE_TOKENS_POR_MINUTO:
+        #    espera = 60 - (ahora - eventos_tokens[0][0])
+        #    print(f"Límite aproximado de 30000 tokens por minuto. Esperando {espera:.1f} segundos.")
+        #    time.sleep(max(1.0, espera + 1.0))
+        #    eventos_tokens = []
 
         # Llamar al modelo de embeddings. Se le pasa informacion sobre el documento,
         # capitulo y el chunk. Asi el modelo de embeddings captura mejor el contexto
@@ -179,7 +181,7 @@ def main(df_chunks):
             )
             print(f"Progreso: {completados} embeddings de {cantidad}")
 
-        time.sleep(ESPERA_ENTRE_SOLICITUDES)
+        #time.sleep(ESPERA_ENTRE_SOLICITUDES)
 
     completados = sum(
         convertir_embedding_guardado(df_chunks.at[j, "embeddings"]) is not None

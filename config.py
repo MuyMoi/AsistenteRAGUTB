@@ -40,8 +40,10 @@ RUTA_RESPUESTAS_RAG = DIR_RESULTADOS_RAG / "respuestas_rag.csv"
 
 # --- LLM --------------------------------------------------------------------
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-MODELO = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-MODELO_EMBEDDINGS = "gemini-embedding-2"
+#MODELO = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+MODELO = "llama3.2"
+#MODELO_EMBEDDINGS = "gemini-embedding-2"
+MODELO_EMBEDDINGS = "nomic-embed-text"
 TEMPERATURA = 0.0
 MAX_TOKENS_SALIDA = 700
 
@@ -57,7 +59,9 @@ REINTENTOS = 3
 PROMPT_SISTEMA = (
     "Eres un asistente académico que responde preguntas de estudiantes de la "
     "Universidad Tecnológica de Bolívar (UTB). Responde en español, de forma "
-    "clara y concisa, en un máximo de 200 palabras."
+    "clara y concisa, en un máximo de 200 palabras. Si consideras que no posees "
+    "suficiente información para contestar, indica qué te hace falta para que el "
+    "usuario consulte por su cuenta."
 )
 
 PLANTILLA_PROMPT_BASELINE = PROMPT_SISTEMA + "\n\n**Pregunta**: {pregunta}"
@@ -98,7 +102,7 @@ DESCRIPCION_TIPOS = {
 }
 
 
-def crear_cliente():
+'''def crear_cliente():
     """Crea el cliente de Gemini con un error claro si falta la clave."""
     if not os.getenv("GEMINI_API_KEY"):
         raise RuntimeError(
@@ -111,3 +115,15 @@ def crear_cliente():
 def crear_embedding(client, contents):
     result = client.models.embed_content(model=MODELO_EMBEDDINGS, contents=contents)
     return result.embeddings[0].values
+    '''
+
+def crear_cliente():
+    from ollama import Client
+    return Client(host="http://127.0.0.1:11434")
+
+def crear_embedding(client, contents):
+    result = client.embed(
+        model=MODELO_EMBEDDINGS,
+        input=contents
+    )
+    return result.embeddings[0]

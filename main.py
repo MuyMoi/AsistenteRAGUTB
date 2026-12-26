@@ -1,38 +1,4 @@
-# Cargar el contenido del .env antes de importar las librerias
-import os
-from dotenv import load_dotenv
-
-ROOT = os.path.dirname(__file__)
-load_dotenv(ROOT + "/.env")
-
-import pandas as pd
-import ast
 import argparse
-from src.fetching import fetching
-from src.linea_base import linea_base
-from src.extraccion_texto import extraccion_texto
-from src.chunking import chunking
-from src.embedding import embedding
-from src.linea_rag import linea_rag
-from src.ejecutar_experimento import calcular_metricas
-
-from config import (
-    CARPETA_TXT,
-    CARPETA_PDF,
-    CARPETA_CHUNKS,
-    CARPETA_EMBEDDINGS,
-    DIR_RESULTADOS_BASELINE,
-    DIR_RESULTADOS_RAG,
-    GEMINI_API_KEY,
-    RUTA_RESPUESTAS_BASELINE,
-    RUTA_RESPUESTAS_RAG
-)
-
-#Verificar si existe un directorio y si no, crearlo
-def crear_si_no_existe(ruta):
-    if not os.path.isdir(ruta):
-        os.mkdir(ruta)
-
 
 def main():
     parser = argparse.ArgumentParser(description="Asistente RAG UTB")
@@ -47,6 +13,40 @@ def main():
 
     if args.only and args.etapa is None:
         parser.error("--only requiere especificar --etapa")
+
+    # Cargar el contenido del .env antes de importar las librerias
+    import os
+    from dotenv import load_dotenv
+
+    ROOT = os.path.dirname(__file__)
+    load_dotenv(ROOT + "/.env")
+
+    import pandas as pd
+    import ast
+    from src.fetching import fetching
+    from src.linea_base import linea_base
+    from src.extraccion_texto import extraccion_texto
+    from src.chunking import chunking
+    from src.embedding import embedding
+    from src.linea_rag import linea_rag
+    from src.ejecutar_experimento import calcular_metricas
+
+    from config import (
+        CARPETA_TXT,
+        CARPETA_PDF,
+        CARPETA_CHUNKS,
+        CARPETA_EMBEDDINGS,
+        DIR_RESULTADOS_BASELINE,
+        DIR_RESULTADOS_RAG,
+        GEMINI_API_KEY,
+        RUTA_RESPUESTAS_BASELINE,
+        RUTA_RESPUESTAS_RAG
+    )
+
+    #Verificar si existe un directorio y si no, crearlo
+    def crear_si_no_existe(ruta):
+        if not os.path.isdir(ruta):
+            os.mkdir(ruta)
 
     # Crear los directorios necesarios.
     directorios = [CARPETA_TXT, CARPETA_PDF, CARPETA_CHUNKS, CARPETA_EMBEDDINGS,

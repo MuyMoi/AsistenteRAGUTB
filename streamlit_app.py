@@ -32,7 +32,7 @@ if enviar:
         st.warning("Escribe una pregunta antes de continuar.")
     else:
         with st.spinner("Consultando el asistente..."):
-            respuesta = agente.main(pregunta)
+            respuesta = agente.main(pregunta, k=10) # Top-10
 
         st.subheader("Respuesta")
 

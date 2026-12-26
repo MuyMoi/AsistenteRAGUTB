@@ -118,7 +118,7 @@ def espera_reintento(exc, intento):
     return 2 ** intento
 
 
-def llamar_modelo(cliente, prompt, modelo, temperatura, max_tokens):
+'''def llamar_modelo(cliente, prompt, modelo, temperatura, max_tokens):
     """Llama a Gemini con reintentos. Devuelve (texto, error, segundos)."""
     from google.genai import types
 
@@ -149,6 +149,21 @@ def llamar_modelo(cliente, prompt, modelo, temperatura, max_tokens):
                     print(f"    reintentando en {espera:.1f}s...")
                 time.sleep(espera)
     return "", ultimo_error, round(time.perf_counter() - inicio, 2)
+'''
+
+def llamar_modelo(cliente, prompt, modelo, temperatura, max_tokens):
+    inicio = time.perf_counter()
+    respuesta = cliente.generate(
+        model=modelo,
+        prompt=prompt,
+        options={
+            'temperature': temperatura,
+            'num_predict': max_tokens
+        }    
+    )
+
+    texto = respuesta.response
+    return texto, "", round(time.perf_counter()-inicio,2)
 
 
 def leer_campos_existentes(ruta):
